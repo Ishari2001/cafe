@@ -1,0 +1,42 @@
+CRITICAL - 2026-01-07 10:33:58 --> ErrorException: Undefined variable $categories
+[Method: GET, Route: admin/menu]
+in APPPATH\Views\admin\menu.php on line 45.
+ 1 APPPATH\Views\admin\menu.php(45): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $categories', 'C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php', 45)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('admin/menu', [], true)
+ 5 APPPATH\Controllers\AdminController.php(14): view('admin/menu')
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\AdminController->menu()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-01-07 10:35:42 --> ErrorException: Undefined variable $categories
+[Method: GET, Route: admin/menu]
+in APPPATH\Views\admin\menu.php on line 45.
+ 1 APPPATH\Views\admin\menu.php(45): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $categories', 'C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php', 45)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('admin/menu', [], true)
+ 5 APPPATH\Controllers\AdminController.php(14): view('admin/menu')
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\AdminController->menu()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-01-07 10:35:46 --> ErrorException: Undefined variable $categories
+[Method: GET, Route: admin/menu]
+in APPPATH\Views\admin\menu.php on line 45.
+ 1 APPPATH\Views\admin\menu.php(45): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $categories', 'C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php', 45)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\wamp64\\www\\cafe\\app\\Views\\admin\\menu.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('admin/menu', [], true)
+ 5 APPPATH\Controllers\AdminController.php(14): view('admin/menu')
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\AdminController->menu()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
