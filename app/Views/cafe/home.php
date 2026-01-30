@@ -402,7 +402,10 @@ $logo     = !empty($settings['logo'])
         <div class="item-body">
             <h4><?= esc($item['name']) ?></h4>
             <div class="price">LKR <?= esc($item['price']) ?></div>
-            <a class="add-btn"><i class="fa fa-plus"></i> Add</a>
+            <a class="add-btn" onclick="addToCart(<?= $item['id'] ?>)">
+    <i class="fa fa-plus"></i> Add
+</a>
+
         </div>
     </div>
     <?php endforeach; ?>
@@ -427,8 +430,10 @@ $logo     = !empty($settings['logo'])
 
 <!-- CART -->
 <a href="<?= base_url('menu/cart') ?>" class="cart">
-<i class="fa fa-cart-shopping"></i> <?= session('cart_count') ?? 0 ?>
+<i class="fa fa-cart-shopping"></i>
+<span id="cart-count"><?= session('cart_count') ?? 0 ?></span>
 </a>
+
 
 <!-- FOOTER -->
 <footer style="background:#1e3a8a;color:#fff;padding:40px 20px;font-family:'Segoe UI',sans-serif;">
@@ -514,6 +519,31 @@ function addPromoToCart(promoCode) {
 
 </script>
 
+<script>
+function addToCart(itemId)
+{
+    fetch("<?= base_url('menu/addToCart') ?>", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ id: itemId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById('cart-count').innerText = data.cartCount;
+
+            // small feedback
+            alert("Item added to cart!");
+        } else {
+            alert("Failed to add item");
+        }
+    })
+    .catch(err => console.error(err));
+}
+</script>
 
 </body>
 </html>
