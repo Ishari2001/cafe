@@ -7,6 +7,9 @@ class UserModel extends Model
 {
     protected $table = 'users';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['name','email','password'];
+    
+    // Allow phone instead of email
+    protected $allowedFields = ['name', 'phone', 'password'];
+    
     protected $useTimestamps = true;
 }

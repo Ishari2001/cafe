@@ -233,8 +233,12 @@ $logo     = !empty($settings['logo'])
 
     <!-- LOGO -->
    <div class="logo">
+    <!-- LOGO -->
+<a href="<?= base_url('/') ?>" class="logo" style="text-decoration:none; display:flex; align-items:center; gap:10px; color:#6f4e37;">
     <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>">
     <span><?= esc($siteName) ?></span>
+</a>
+
 </div>
 
 

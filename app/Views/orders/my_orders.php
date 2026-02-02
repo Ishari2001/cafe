@@ -192,7 +192,8 @@ h2 {
             🗓 <?= date('d M Y, H:i', strtotime($order['created_at'])) ?>
         </div>
 
-        <div class="order-total">Total: LKR <?= number_format($order['total_amount'],2) ?></div>
+        <div class="order-total">Total: LKR <?= number_format($order['final_amount'],2) ?></div>
+
 
         <?php if(!empty($order['items'])): ?>
         <button class="toggle-btn" onclick="toggleItems(this)">View Items</button>

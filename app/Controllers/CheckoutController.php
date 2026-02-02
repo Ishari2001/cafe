@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
@@ -9,7 +10,6 @@ use App\Models\UserModel;
 use App\Models\PromotionModel;
 use App\Models\SettingsModel;
 use App\Models\HolidayModel;
-
 
 class CheckoutController extends BaseController
 {
@@ -37,17 +37,18 @@ class CheckoutController extends BaseController
             ->where('carts.user_id', $userId)
             ->findAll();
 
-        
         if (empty($cartItems)) {
             return redirect()->to('/menu')->with('msg', 'Cart is empty');
         }
-        // ✅ Fetch holidays and convert to YYYY-MM-DD
+
+        // Holidays
         $holidayModel = new HolidayModel();
-        $holidaysRaw = $holidayModel->select('holiday_date , holiday_name')->findAll();
+        $holidaysRaw = $holidayModel->select('holiday_date, holiday_name')->findAll();
+
         $holidays = [];
-foreach ($holidaysRaw as $h) {
-    $holidays[$h['holiday_date']] = $h['holiday_name'];
-}
+        foreach ($holidaysRaw as $h) {
+            $holidays[$h['holiday_date']] = $h['holiday_name'];
+        }
 
         return view('cafe/checkout', [
             'settings' => $settings,
@@ -72,7 +73,6 @@ foreach ($holidaysRaw as $h) {
 
         $promoModel = new PromotionModel();
 
-        // Validate promo code
         $promo = $promoModel
             ->where('promo_code', $promoCode)
             ->where('is_active', 1)
@@ -98,105 +98,121 @@ foreach ($holidaysRaw as $h) {
     }
 
     /* ================= PLACE ORDER ================= */
-    public function placeOrder()
-    {
-        if (!session()->has('logged_in')) {
-            return redirect()->to('/login');
-        }
+    /* ================= PLACE ORDER ================= */
+public function placeOrder()
+{
+    if (!session()->has('logged_in')) {
+        return redirect()->to('/login');
+    }
 
-        $userId = session('user_id');
-        $phone = trim($this->request->getPost('phone'));
+    $userId = session('user_id');
 
-if (!preg_match('/^[0-9]{10}$/', $phone)) {
-    return redirect()->back()->with('msg', 'Enter valid 10 digit phone number');
-}
+    // Get user details
+    $userModel = new UserModel();
+    $user = $userModel->find($userId);
 
+    if (!$user) {
+        return redirect()->to('/login')->with('msg', 'User not found');
+    }
 
-        $cartModel = new CartModel();
-        $orderModel = new OrderModel();
-        $orderItemModel = new OrderItemModel();
+    // Use registered phone number
+    $phone = $user['phone'] ?? null;
 
-        $cartItems = $cartModel
-            ->select('carts.item_id, carts.quantity, items.price')
-            ->join('items', 'items.id = carts.item_id')
-            ->where('carts.user_id', $userId)
-            ->findAll();
+    if (!$phone || !preg_match('/^[0-9]{10}$/', $phone)) {
+        return redirect()->back()->with('msg', 'Invalid registered phone number');
+    }
 
-        if (empty($cartItems)) {
-            return redirect()->to('/menu');
-        }
+    $cartModel = new CartModel();
+    $orderModel = new OrderModel();
+    $orderItemModel = new OrderItemModel();
 
-        $subtotal = 0;
-        foreach ($cartItems as $item) {
-            $subtotal += $item['price'] * $item['quantity'];
-        }
+    $cartItems = $cartModel
+        ->select('carts.item_id, carts.quantity, items.price')
+        ->join('items', 'items.id = carts.item_id')
+        ->where('carts.user_id', $userId)
+        ->findAll();
 
-        // ================= VALIDATE PROMO AGAIN =================
-        $promoCode = strtoupper(trim($this->request->getPost('promo_code')));
-        $discountPercent = 0;
-        $discountAmount = 0;
+    if (empty($cartItems)) {
+        return redirect()->to('/menu')->with('msg', 'Cart is empty');
+    }
 
-        if ($promoCode) {
-            $promoModel = new PromotionModel();
-            $promo = $promoModel
-                ->where('promo_code', $promoCode)
-                ->where('is_active', 1)
-                ->where('start_date <=', date('Y-m-d'))
-                ->where('end_date >=', date('Y-m-d'))
-                ->first();
+    // ================= SUBTOTAL =================
+    $subtotal = 0;
+    foreach ($cartItems as $item) {
+        $subtotal += $item['price'] * $item['quantity'];
+    }
 
-            if (!$promo) {
-                return redirect()->back()->with('msg', 'Promo code expired or invalid');
-            }
+    // ================= PROMO VALIDATION =================
+    $promoCode = strtoupper(trim($this->request->getPost('promo_code')));
+    $discountPercent = 0;
+    $discountAmount = 0;
 
+    if ($promoCode) {
+        $promoModel = new PromotionModel();
+        $promo = $promoModel
+            ->where('promo_code', $promoCode)
+            ->where('is_active', 1)
+            ->where('start_date <=', date('Y-m-d'))
+            ->where('end_date >=', date('Y-m-d'))
+            ->first();
+
+        if ($promo) {
             $discountPercent = $promo['discount_percent'];
             $discountAmount = round($subtotal * ($discountPercent / 100));
         }
+    }
 
-        // Calculate final amount
-        $deliveryFee = 50;
-        $tax = round($subtotal * 0.05);
-        $finalAmount = ($subtotal + $deliveryFee + $tax) - $discountAmount;
+    // ================= PROCESSING FEE =================
+    $settingsModel = new SettingsModel();
+    $settings = $settingsModel->find(1);
 
-        // ================= SAVE ORDER =================
+    $processingLow  = $settings['processing_fee_low'] ?? 3;  // <5000
+    $processingHigh = $settings['processing_fee_high'] ?? 2.5; // >5000
 
-        $deliveryDatetime = $this->request->getPost('delivery_datetime');
-        if (!$deliveryDatetime) {
-    return redirect()->back()->with('msg', 'Please select delivery date & time');
+    $processingRate = ($subtotal > 5000) ? ($processingHigh / 100) : ($processingLow / 100);
+    $processingFee = round($subtotal * $processingRate);
+
+    // ================= FINAL TOTAL =================
+    $deliveryFee = 119;
+    $finalAmount = ($subtotal + $deliveryFee + $processingFee) - $discountAmount;
+    if ($finalAmount < 0) $finalAmount = 0;
+
+    // ================= DELIVERY TIME =================
+    $deliveryDatetime = $this->request->getPost('delivery_datetime');
+    if (!$deliveryDatetime) {
+        return redirect()->back()->with('msg', 'Please select delivery date & time');
+    }
+
+    // ================= SAVE ORDER =================
+    $orderId = $orderModel->insert([
+        'user_id' => $userId,
+        'phone' => $phone, // Registered phone
+        'address' => $this->request->getPost('address'),
+        'delivery_datetime' => date('Y-m-d H:i:s', strtotime($deliveryDatetime)),
+        'promo_code' => $promoCode,
+        'discount_percent' => $discountPercent,
+        'discount_amount' => $discountAmount,
+        'processing_fee' => $processingFee,
+        'total_amount' => $subtotal,
+        'final_amount' => $finalAmount,
+        'status' => 'Pending'
+    ], true);
+
+    foreach ($cartItems as $item) {
+        $orderItemModel->insert([
+            'order_id' => $orderId,
+            'item_id' => $item['item_id'],
+            'quantity' => $item['quantity'],
+            'price' => $item['price']
+        ]);
+    }
+
+    // Clear cart
+    $cartModel->where('user_id', $userId)->delete();
+    session()->set('cart_count', 0);
+
+    session()->setFlashdata('success', '🎉 Your order has been placed successfully!');
+    return redirect()->to('/profile/orders');
 }
 
-        $orderId = $orderModel->insert([
-            'user_id' => $userId,
-            'phone' => $phone,
-            'address' => $this->request->getPost('address'),
-            // ⭐ DELIVERY TIME
-    'delivery_datetime' => date(
-        'Y-m-d H:i:s',
-        strtotime($deliveryDatetime)
-    ),
-            'promo_code' => $promoCode,
-            'discount_percent' => $discountPercent,
-            'discount_amount' => $discountAmount,
-            'total_amount' => $subtotal,
-            'final_amount' => $finalAmount,
-            'status' => 'Pending'
-        ], true);
-
-        foreach ($cartItems as $item) {
-            $orderItemModel->insert([
-                'order_id' => $orderId,
-                'item_id' => $item['item_id'],
-                'quantity' => $item['quantity'],
-                'price' => $item['price']
-            ]);
-        }
-
-        // Clear cart
-        $cartModel->where('user_id', $userId)->delete();
-        session()->set('cart_count', 0);
-
-        session()->setFlashdata('success', '🎉 Your order has been placed successfully!');
-return redirect()->to('/profile/orders');
-
-    }
 }

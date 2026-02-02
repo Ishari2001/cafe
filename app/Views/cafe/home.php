@@ -11,6 +11,7 @@
 <!-- ICONS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+
 <style>
 :root{
     --bg:#f8fafc;
@@ -228,6 +229,7 @@ html{scroll-behavior:smooth}
 /* ================= MENU ================= */
 .menu{
     padding:70px 8% 130px;
+    cursor: pointer;
 }
 .menu h2{margin-bottom:30px}
 .menu-grid{
@@ -382,7 +384,7 @@ $logo     = !empty($settings['logo'])
 </section>
 
 
-<!-- CATEGORIES -->
+
 <!-- CATEGORIES -->
 <section class="categories">
 <?php foreach($categories as $cat): ?>
@@ -465,13 +467,27 @@ $logo     = !empty($settings['logo'])
 
         <!-- Newsletter -->
         <div>
-            <h4 style="margin-bottom:10px;font-size:16px;font-weight:600;">Newsletter</h4>
-            <p style="font-size:14px;color:#d1d5db;">Subscribe to get the latest promotions</p>
-            <form style="display:flex;gap:5px;margin-top:10px;">
-                <input type="email" placeholder="Your email" style="flex:1;padding:8px;border-radius:6px;border:none;">
-                <button type="submit" style="padding:8px 12px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;">Subscribe</button>
-            </form>
-        </div>
+    <h4 style="margin-bottom:10px;font-size:16px;font-weight:600;">Follow Us</h4>
+    <p style="font-size:14px;color:#d1d5db;">Stay connected on social media</p>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+        <a href="https://www.facebook.com/YourPage" target="_blank" style="color:#3b5998; font-size:20px;">
+            <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://twitter.com/YourProfile" target="_blank" style="color:#1da1f2; font-size:20px;">
+            <i class="fab fa-twitter"></i>
+        </a>
+        <a href="https://www.instagram.com/YourProfile" target="_blank" style="color:#e4405f; font-size:20px;">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/YourProfile" target="_blank" style="color:#0077b5; font-size:20px;">
+            <i class="fab fa-linkedin-in"></i>
+        </a>
+    </div>
+</div>
+
+
+
+
     </div>
 
     <!-- Footer Bottom -->

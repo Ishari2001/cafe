@@ -24,31 +24,27 @@ class SuperAdmin extends BaseController
     }
 
     // Handle login POST
-    // Handle login POST
-public function loginPost()
-{
-    $email = $this->request->getPost('email');
-    $password = $this->request->getPost('password');
+    public function loginPost()
+    {
+        $email = $this->request->getPost('email');
+        $password = $this->request->getPost('password');
 
-    // Fetch superadmin from table
-    $admin = $this->superAdminModel->where('email', $email)
-                                    ->where('password', $password) // plain password check
-                                    ->first();
+        $admin = $this->superAdminModel->where('email', $email)
+                                       ->where('password', $password) // plain password check
+                                       ->first();
 
-    if (!$admin) {
-        return redirect()->back()->with('error', 'Invalid email or password');
+        if (!$admin) {
+            return redirect()->back()->with('error', 'Invalid email or password');
+        }
+
+        session()->set([
+            'superadmin_id' => $admin['id'],
+            'superadmin_email' => $admin['email'],
+            'isSuperAdminLoggedIn' => true
+        ]);
+
+        return redirect()->to('superadmin/settings');
     }
-
-    // Set session
-    session()->set([
-        'superadmin_id' => $admin['id'],
-        'superadmin_email' => $admin['email'],
-        'isSuperAdminLoggedIn' => true
-    ]);
-
-    return redirect()->to('superadmin/settings');
-}
-
 
     // Settings page
     public function settings()
@@ -78,7 +74,9 @@ public function loginPost()
         $validation = \Config\Services::validation();
         $validation->setRules([
             'site_name' => 'required|min_length[3]|max_length[255]',
-            'logo' => 'is_image[logo]|max_size[logo,2048]|mime_in[logo,image/jpg,image/jpeg,image/png]'
+            'logo' => 'is_image[logo]|max_size[logo,2048]|mime_in[logo,image/jpg,image/jpeg,image/png]',
+            'processing_fee_low' => 'required|numeric|greater_than[0]|less_than[100]',
+            'processing_fee_high' => 'required|numeric|greater_than[0]|less_than[100]'
         ]);
 
         if (!$this->validate($validation->getRules())) {
@@ -86,7 +84,9 @@ public function loginPost()
         }
 
         $data = [
-            'site_name' => $this->request->getPost('site_name')
+            'site_name' => $this->request->getPost('site_name'),
+            'processing_fee_low' => $this->request->getPost('processing_fee_low'),
+            'processing_fee_high' => $this->request->getPost('processing_fee_high')
         ];
 
         $file = $this->request->getFile('logo');

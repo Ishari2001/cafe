@@ -76,22 +76,25 @@ p { text-align:center; margin-top:10px; }
 </head>
 <body>
 
+
 <!-- NAVBAR -->
 <header class="navbar">
     <div class="logo">
-        <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>">
-        <span><?= esc($siteName) ?></span>
+        <a href="<?= base_url('/') ?>" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+            <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>">
+            <span><?= esc($siteName) ?></span>
+        </a>
     </div>
     <nav>
         <a href="<?= base_url('/') ?>">Home</a>
         <?php if($session->has('user_id')): ?>
-            
             <a href="<?= base_url('logout') ?>">Logout</a>
         <?php else: ?>
             <a href="<?= base_url('register') ?>">Register</a>
         <?php endif; ?>
     </nav>
 </header>
+
 
 <!-- LOGIN FORM -->
 <div class="form-container">
@@ -103,16 +106,21 @@ p { text-align:center; margin-top:10px; }
 
     <form method="post" action="<?= base_url('login') ?>">
         <?= csrf_field() ?>
-        <input
-    type="email"
-    name="email"
-    placeholder="Email"
-    value="<?= set_value('email') ?>"
-    required
-    maxlength="100"
->
 
+        <!-- Phone number instead of email -->
+        <input
+            type="tel"
+            name="phone"
+            placeholder="07XXXXXXXX"
+            value="<?= set_value('phone') ?>"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+        >
+
+        <!-- Password -->
         <input type="password" name="password" placeholder="Password" required>
+
         <button type="submit">Login</button>
     </form>
 

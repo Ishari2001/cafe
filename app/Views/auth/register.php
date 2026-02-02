@@ -79,15 +79,18 @@ button:hover { background:#1e3a8a; }
 
 <!-- NAVBAR -->
 <header class="navbar">
-     <div class="logo">
-        <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>">
-        <span><?= esc($siteName) ?></span>
+    <div class="logo">
+        <a href="<?= base_url('/') ?>" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+            <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>">
+            <span><?= esc($siteName) ?></span>
+        </a>
     </div>
     <nav>
         <a href="<?= base_url('/') ?>">Home</a>
         <a href="<?= base_url('login') ?>">Login</a>
     </nav>
 </header>
+
 
 <!-- REGISTER FORM -->
 <div class="form-container">
@@ -103,41 +106,46 @@ button:hover { background:#1e3a8a; }
 
     <form method="post" action="<?= base_url('register') ?>">
         <?= csrf_field() ?>
-       <input
-    type="text"
-    name="name"
-    placeholder="Full Name"
-    value="<?= set_value('name') ?>"
-    pattern="[A-Za-z ]{3,50}"
-    title="Only letters and spaces (min 3 characters)"
-    required
->
 
-<input
-    type="email"
-    name="email"
-    placeholder="Email"
-    value="<?= set_value('email') ?>"
-    maxlength="100"
-    required
->
+        <!-- Full Name -->
+        <input
+            type="text"
+            name="name"
+            placeholder="Full Name"
+            value="<?= set_value('name') ?>"
+            pattern="[A-Za-z ]{3,50}"
+            title="Only letters and spaces (min 3 characters)"
+            required
+        >
 
-<input
-    type="password"
-    name="password"
-    placeholder="Password"
-    minlength="6"
-    title="Minimum 6 characters"
-    required
->
+        <!-- Phone Number instead of Email -->
+        <input
+            type="tel"
+            name="phone"
+            placeholder="07XXXXXXXX"
+            value="<?= set_value('phone') ?>"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+        >
 
-<input
-    type="password"
-    name="password_confirm"
-    placeholder="Confirm Password"
-    minlength="6"
-    required
->
+        <!-- Password -->
+        <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            minlength="6"
+            title="Minimum 6 characters"
+            required
+        >
+
+        <input
+            type="password"
+            name="password_confirm"
+            placeholder="Confirm Password"
+            minlength="6"
+            required
+        >
 
         <button type="submit">Register</button>
     </form>
@@ -146,6 +154,7 @@ button:hover { background:#1e3a8a; }
         Already have an account? <a href="<?= base_url('login') ?>">Login</a>
     </p>
 </div>
+
 
 </body>
 </html>

@@ -10,99 +10,91 @@ class AuthController extends BaseController
     /* =========================
        LOGIN PAGE
     ==========================*/
- public function login()
-{
-    helper('form');
+    public function login()
+    {
+        helper('form');
 
-    // Load super admin settings
-    $settingsModel = new \App\Models\SettingsModel();
-    $settings = $settingsModel->first();
+        // Load super admin settings
+        $settingsModel = new \App\Models\SettingsModel();
+        $settings = $settingsModel->first();
 
-    return view('auth/login', ['settings' => $settings]);
-}
-
+        return view('auth/login', ['settings' => $settings]);
+    }
 
     /* =========================
        LOGIN POST
     ==========================*/
     public function loginPost()
-{
-    $session = session();
-    $userModel = new UserModel();
-    $cartModel = new CartModel();
+    {
+        $session = session();
+        $userModel = new UserModel();
+        $cartModel = new CartModel();
 
-    $email    = $this->request->getPost('email');
-    $password = $this->request->getPost('password');
-    $redirect = $this->request->getPost('redirect');
+        $phone    = $this->request->getPost('phone'); // <- changed
+        $password = $this->request->getPost('password');
+        $redirect = $this->request->getPost('redirect');
 
-    $user = $userModel->where('email',$email)->first();
+        $user = $userModel->where('phone', $phone)->first(); // <- changed
 
-    if(!$user || !password_verify($password,$user['password'])){
-        return redirect()->back()->with('error','Invalid login');
-    }
-
-    // LOGIN SESSION
-    $session->set([
-        'user_id'   => $user['id'],
-        'user_name' => $user['name'],
-        'logged_in' => true
-    ]);
-
-    /* ================= MERGE GUEST CART ================= */
-
-    $guestCart = session('guest_cart');
-
-    if(!empty($guestCart)){
-
-        foreach($guestCart as $itemId=>$qty){
-
-            $existing = $cartModel
-                ->where('user_id',$user['id'])
-                ->where('item_id',$itemId)
-                ->first();
-
-            if($existing){
-                $cartModel->update($existing['id'],[
-                    'quantity'=>$existing['quantity']+$qty
-                ]);
-            }else{
-                $cartModel->insert([
-                    'user_id'=>$user['id'],
-                    'item_id'=>$itemId,
-                    'quantity'=>$qty
-                ]);
-            }
+        if(!$user || !password_verify($password, $user['password'])){
+            return redirect()->back()->with('error','Invalid login');
         }
 
-        // clear guest cart AFTER merge
-        session()->remove('guest_cart');
+        // LOGIN SESSION
+        $session->set([
+            'user_id'   => $user['id'],
+            'user_name' => $user['name'],
+            'logged_in' => true
+        ]);
+
+        /* ================= MERGE GUEST CART ================= */
+        $guestCart = session('guest_cart');
+
+        if(!empty($guestCart)){
+            foreach($guestCart as $itemId => $qty){
+                $existing = $cartModel
+                    ->where('user_id', $user['id'])
+                    ->where('item_id', $itemId)
+                    ->first();
+
+                if($existing){
+                    $cartModel->update($existing['id'], [
+                        'quantity' => $existing['quantity'] + $qty
+                    ]);
+                } else {
+                    $cartModel->insert([
+                        'user_id' => $user['id'],
+                        'item_id' => $itemId,
+                        'quantity' => $qty
+                    ]);
+                }
+            }
+
+            // clear guest cart AFTER merge
+            session()->remove('guest_cart');
+        }
+
+        // UPDATE CART COUNT (SUM quantities)
+        $count = $cartModel
+            ->selectSum('quantity')
+            ->where('user_id', $user['id'])
+            ->first()['quantity'] ?? 0;
+
+        session()->set('cart_count', $count);
+
+        /* ================= REDIRECT ================= */
+        if($redirect === 'checkout'){
+            return redirect()->to(base_url('menu/checkout'));
+        }
+
+        return redirect()->to(base_url('menu'));
     }
-
-    // UPDATE CART COUNT (SUM quantities)
-    $count = $cartModel
-        ->selectSum('quantity')
-        ->where('user_id',$user['id'])
-        ->first()['quantity'] ?? 0;
-
-    session()->set('cart_count',$count);
-
-    /* ================= REDIRECT ================= */
-
-    if($redirect === 'checkout'){
-        return redirect()->to(base_url('menu/checkout'));
-    }
-
-    return redirect()->to(base_url('menu/checkout'));
-
-}
-
 
     /* =========================
        LOGOUT
     ==========================*/
     public function logout()
     {
-        // remove only user-related data
         session()->remove([
             'user_id',
             'user_name',
@@ -123,19 +115,30 @@ class AuthController extends BaseController
     }
 
     public function registerPost()
-    {
-        $userModel = new UserModel();
+{
+    $userModel = new UserModel();
+    $phone = $this->request->getPost('phone');
 
-        $userModel->insert([
-            'name'     => $this->request->getPost('name'),
-            'email'    => $this->request->getPost('email'),
-            'password' => password_hash(
-                $this->request->getPost('password'),
-                PASSWORD_DEFAULT
-            )
-        ]);
-
-        return redirect()->to('/login')
-            ->with('success', 'Account created, please login.');
+    // Check if phone already exists
+    $existing = $userModel->where('phone', $phone)->first();
+    if($existing){
+        return redirect()->back()
+            ->withInput()
+            ->with('error', 'This phone number is already registered.');
     }
+
+    // Insert new user
+    $userModel->insert([
+        'name'     => $this->request->getPost('name'),
+        'phone'    => $phone,
+        'password' => password_hash(
+            $this->request->getPost('password'),
+            PASSWORD_DEFAULT
+        )
+    ]);
+
+    return redirect()->to('/login')
+        ->with('success', 'Account created, please login.');
+}
+
 }

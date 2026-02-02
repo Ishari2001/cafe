@@ -132,9 +132,11 @@ $logo     = !empty($settings['logo'])
             : base_url('assets/images/logo.jpg');
 ?>
     <div class="navbar">
-    <!-- <div class="logo">☕ Café Aroma</div> -->
-    <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>" style="height:60px; width:60px; border-radius:10px;">
-    
+    <!-- Logo clickable -->
+    <a href="<?= base_url('/') ?>" class="logo" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+        <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>" style="height:60px; width:60px; border-radius:10px;">
+        <span><?= esc($siteName) ?></span>
+    </a>
 
     <div>
         <a href="<?= base_url('/') ?>">
@@ -144,11 +146,13 @@ $logo     = !empty($settings['logo'])
         <a href="<?= base_url('menu') ?>">
             <i class="fas fa-utensils"></i> Menu
         </a>
-         <a href="<?= base_url('menu/cart') ?>">
+
+        <a href="<?= base_url('menu/cart') ?>">
             <i class="fas fa-utensils"></i> Cart
         </a>
     </div>
 </div>
+
 
 <div class="container">
 
@@ -158,21 +162,13 @@ $logo     = !empty($settings['logo'])
 
     <!-- CUSTOMER DETAILS -->
     <div class="section">
-        <h3>👤 Customer Details</h3>
-        <p><strong>Name:</strong> <?= esc($user['name'] ?? session('user_name')) ?></p>
-        <p><strong>Email:</strong> <?= esc($user['email'] ?? '-') ?></p>
+    <h3>👤 Customer Details</h3>
+    <p><strong>Name:</strong> <?= esc($user['name'] ?? session('user_name')) ?></p>
+    <p><strong>Phone:</strong> <?= esc($user['phone'] ?? '-') ?></p>
 
-        <input
-    type="tel"
-    name="phone"
-    placeholder="07XXXXXXXX"
-    pattern="[0-9]{10}"
-    maxlength="10"
-    required
->
+    <textarea name="address" placeholder="Delivery Address" rows="3" required></textarea>
+</div>
 
-        <textarea name="address" placeholder="Delivery Address (optional)" rows="3"></textarea>
-    </div>
 
     <!-- CART ITEMS -->
     <div class="section">
@@ -192,17 +188,18 @@ $logo     = !empty($settings['logo'])
 
         <!-- Delivery, Tax, Promo -->
         <div class="total-line">
-            <span>Subtotal:</span>
+            <span>Order Fee:</span>
             <span id="subtotal"><?= $subtotal ?></span>
         </div>
         <div class="total-line">
             <span>Delivery Fee:</span>
-            <span id="deliveryFee">50</span>
+            <span id="deliveryFee">119</span>
         </div>
-        <div class="total-line">
-            <span>Tax (5%):</span>
-            <span id="tax"><?= round($subtotal*0.05) ?></span>
-        </div>
+      <div class="total-line">
+    <span>Processing fee:</span>
+    <span id="tax">0</span>
+</div>
+
         <div class="total-line">
             <span>Promo Discount:</span>
             <span id="promoDiscount">0</span>
@@ -244,18 +241,42 @@ $logo     = !empty($settings['logo'])
 
 <script>
 let subtotal = <?= $subtotal ?>;
-let deliveryFee = 50;
-let tax = Math.round(subtotal * 0.05);
+let deliveryFee = 119;
 let promoDiscount = 0;
+let tax = 0;
 
-function updateTotals() {
-    let total = subtotal + deliveryFee + tax - promoDiscount;
-    document.getElementById('promoDiscount').innerText = promoDiscount;
-    document.getElementById('grandTotal').innerText = total;
+// ================= Processing Fee =================
+// Use dynamic rates from settings (fallback if not set)
+let processingLow  = <?= $settings['processing_fee_low'] ?? 3 ?>;   // % for ≤5000
+let processingHigh = <?= $settings['processing_fee_high'] ?? 2.5 ?>; // % for >5000
+
+function calculateProcessingFee() {
+    let rate = subtotal > 5000 ? (processingHigh / 100) : (processingLow / 100);
+    return Math.round(subtotal * rate);
 }
 
+// ================= Update Totals =================
+function updateTotals() {
+
+    tax = calculateProcessingFee();
+
+    document.getElementById('tax').innerText = tax;
+    document.getElementById('promoDiscount').innerText = promoDiscount;
+
+    let grandTotal = subtotal + deliveryFee + tax - promoDiscount;
+
+    document.getElementById('grandTotal').innerText = grandTotal;
+
+    // hidden inputs for backend
+    document.getElementById('discount_amount').value = promoDiscount;
+    document.getElementById('final_amount').value = grandTotal;
+}
+
+// ================= Apply Promo =================
 function applyPromo() {
+
     let code = document.getElementById('promoCode').value.trim();
+
     if (!code) {
         alert('Enter promo code');
         return;
@@ -268,31 +289,35 @@ function applyPromo() {
             "X-Requested-With": "XMLHttpRequest"
         },
         body: "promo_code=" + code + "&subtotal=" + subtotal
-
     })
     .then(res => res.json())
-   .then(data => {
-    if (data.status === 'success') {
-        promoDiscount = data.discount;
+    .then(data => {
 
-        document.getElementById('promo_code').value = code;
-        document.getElementById('discount_percent').value = data.discount_percent ?? 0;
-        document.getElementById('discount_amount').value = promoDiscount;
-        document.getElementById('final_amount').value =
-            subtotal + deliveryFee + tax - promoDiscount;
+        if (data.status === 'success') {
 
-        alert(data.message + " (LKR " + promoDiscount + ")");
-    } else {
-        promoDiscount = 0;
-        alert(data.message);
-    }
-    updateTotals();
-});
+            promoDiscount = parseInt(data.discount);
 
+            document.getElementById('promo_code').value = code;
+            document.getElementById('discount_percent').value = data.discount_percent ?? 0;
+
+            alert(data.message + " (LKR " + promoDiscount + ")");
+
+        } else {
+
+            promoDiscount = 0;
+            alert(data.message);
+
+        }
+
+        updateTotals();
+    });
 }
 
+// ================= Init =================
 updateTotals();
 </script>
+
+
 
 
 <script>

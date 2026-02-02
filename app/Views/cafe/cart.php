@@ -163,10 +163,11 @@ $logo     = !empty($settings['logo'])
 
 <!-- NAVBAR -->
 <header class="navbar">
-    <div class="logo">
+    <!-- LOGO -->
+    <a href="<?= base_url('/') ?>" class="logo" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
         <img src="<?= $logo ?>" alt="<?= esc($siteName) ?>" style="height:60px; width:60px; border-radius:10px;">
         <span><?= esc($siteName) ?></span>
-    </div>
+    </a>
 
     <div class="nav-right">
         <a href="<?= base_url('menu') ?>">Menu</a>
@@ -176,6 +177,7 @@ $logo     = !empty($settings['logo'])
         </a>
     </div>
 </header>
+
 
 
 <?php if(empty($cartItems)): ?>
@@ -225,16 +227,22 @@ $grandTotal+=$itemTotal; ?>
 </div>
 
 <!-- RIGHT -->
+<!-- RIGHT -->
 <div class="summary">
     <h3>Summary</h3>
     <div class="summary-row">
         <span>Total</span>
         <span class="total">LKR <span id="grand-total"><?= $grandTotal ?></span></span>
     </div>
-   <button class="checkout-btn" onclick="goCheckout()">
-    Go to checkout
-</button>
+
+    <!-- Banner for processing fee -->
+    <div id="processing-banner" style="display:none; margin-top:15px; padding:12px; border-radius:12px; font-weight:600; text-align:center;"></div>
+
+    <button class="checkout-btn" onclick="goCheckout()">
+        Go to checkout
+    </button>
 </div>
+
 
 </div>
 <?php endif; ?>
@@ -333,6 +341,47 @@ function removeItem(cartId){
     .catch(err=>{
         console.error('Error removing item:', err);
     });
+}
+</script>
+
+<script>
+// Use dynamic rates from Super Admin settings
+let processingLow  = <?= $settings['processing_fee_low'] ?? 3 ?>;    // ≤5000
+let processingHigh = <?= $settings['processing_fee_high'] ?? 2.5 ?>; // >5000
+
+// Show processing fee banner based on grand total
+function showProcessingBanner() {
+    const grandTotalEl = document.getElementById('grand-total');
+    const banner = document.getElementById('processing-banner');
+    const total = parseFloat(grandTotalEl.innerText);
+
+    let feePercent, message;
+
+    if (total > 5000) {
+        feePercent = processingHigh;
+        message = `✅ Orders above LKR 5000: Processing fee is ${feePercent}%`;
+        banner.style.background = "#e6fffa";  // light green
+        banner.style.color = "#065f46";       // dark green
+        banner.style.border = "1px solid #10b981";
+    } else {
+        feePercent = processingLow;
+        message = `⚠ Orders below or equal LKR 5000: Processing fee is ${feePercent}%`;
+        banner.style.background = "#fff7ed";  // light orange
+        banner.style.color = "#9a3412";       // dark orange
+        banner.style.border = "1px solid #f97316";
+    }
+
+    banner.innerText = message;
+    banner.style.display = "block";
+}
+
+// Initial call
+showProcessingBanner();
+
+// Update banner dynamically if cart changes
+function updateBannerAfterCartChange(grandTotal) {
+    document.getElementById('grand-total').innerText = grandTotal;
+    showProcessingBanner();
 }
 </script>
 

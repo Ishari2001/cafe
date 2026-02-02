@@ -8,6 +8,11 @@ class SettingsModel extends Model
 {
     protected $table = 'system_settings';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['site_name', 'logo'];
+    protected $allowedFields = [
+        'site_name', 
+        'logo', 
+        'processing_fee_low', 
+        'processing_fee_high'
+    ];
     protected $useTimestamps = true;
 }
